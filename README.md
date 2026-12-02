@@ -55,7 +55,7 @@ graph TD
         GeminiAPI["Google Gemini 3.5 Flash-Lite REST API"]
     end
 
-    APIService -->|HTTP / REST (JSON)| Server
+    APIService -->|"HTTP / REST (JSON)"| Server
     Backend -->|Mongoose ODM| MongoDB
     AIRoute -->|Native REST Fetch with Fallbacks| GeminiAPI
 ```
