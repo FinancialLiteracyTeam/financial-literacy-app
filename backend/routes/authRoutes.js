@@ -6,12 +6,25 @@ const authMiddleware = require('../middleware/authMiddleware');
 
 const router = express.Router();
 
+const updateStreak = async (user) => {
+  const today = new Date().toISOString().split('T')[0];
+  if (user.lastActiveDate !== today) {
+    const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+    if (user.lastActiveDate === yesterday) {
+      user.streak = (user.streak || 0) + 1;
+    } else {
+      user.streak = 1;
+    }
+    user.lastActiveDate = today;
+    await user.save();
+  }
+};
+
 // Register
 router.post('/register', async (req, res) => {
   try {
     const { name, email, password } = req.body;
 
-    // Check required fields
     if (!name || !email || !password) {
       return res.status(400).json({
         success: false,
@@ -19,9 +32,7 @@ router.post('/register', async (req, res) => {
       });
     }
 
-    // Check if user already exists
     const existingUser = await User.findOne({ email });
-
     if (existingUser) {
       return res.status(400).json({
         success: false,
@@ -29,32 +40,34 @@ router.post('/register', async (req, res) => {
       });
     }
 
-    // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Create user
     const user = await User.create({
       name,
       email,
       password: hashedPassword,
+      streak: 1,
+      lastActiveDate: new Date().toISOString().split('T')[0],
     });
 
     res.status(201).json({
       success: true,
       message: 'User registered successfully',
       user: {
+        _id: user._id,
         id: user._id,
         name: user.name,
         email: user.email,
+        xp: user.xp,
+        level: user.level,
+        streak: user.streak,
+        virtualBalance: user.virtualBalance,
+        virtualCreditScore: user.virtualCreditScore,
       },
     });
   } catch (error) {
     console.error('Register error:', error.message);
-
-    res.status(500).json({
-      success: false,
-      message: 'Server error',
-    });
+    res.status(500).json({ success: false, message: 'Server error' });
   }
 });
 
@@ -63,7 +76,6 @@ router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    // Check required fields
     if (!email || !password) {
       return res.status(400).json({
         success: false,
@@ -71,9 +83,7 @@ router.post('/login', async (req, res) => {
       });
     }
 
-    // Find user
     const user = await User.findOne({ email });
-
     if (!user) {
       return res.status(401).json({
         success: false,
@@ -81,12 +91,7 @@ router.post('/login', async (req, res) => {
       });
     }
 
-    // Compare password
-    const isPasswordCorrect = await bcrypt.compare(
-      password,
-      user.password
-    );
-
+    const isPasswordCorrect = await bcrypt.compare(password, user.password);
     if (!isPasswordCorrect) {
       return res.status(401).json({
         success: false,
@@ -94,37 +99,31 @@ router.post('/login', async (req, res) => {
       });
     }
 
-    // Create JWT
-    const token = jwt.sign(
-      {
-        userId: user._id,
-      },
-      process.env.JWT_SECRET,
-      {
-        expiresIn: '7d',
-      }
-    );
+    await updateStreak(user);
+
+    const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, {
+      expiresIn: '7d',
+    });
 
     res.json({
       success: true,
       message: 'Login successful',
       token,
       user: {
+        _id: user._id,
         id: user._id,
         name: user.name,
         email: user.email,
         xp: user.xp,
         level: user.level,
         streak: user.streak,
+        virtualBalance: user.virtualBalance ?? 50000,
+        virtualCreditScore: user.virtualCreditScore ?? 750,
       },
     });
   } catch (error) {
     console.error('Login error:', error.message);
-
-    res.status(500).json({
-      success: false,
-      message: 'Server error',
-    });
+    res.status(500).json({ success: false, message: 'Server error' });
   }
 });
 
@@ -132,25 +131,32 @@ router.post('/login', async (req, res) => {
 router.get('/profile', authMiddleware, async (req, res) => {
   try {
     const user = await User.findById(req.userId).select('-password');
-
     if (!user) {
-      return res.status(404).json({
-        success: false,
-        message: 'User not found',
-      });
+      return res.status(404).json({ success: false, message: 'User not found' });
     }
+    await updateStreak(user);
+    res.json({ success: true, user });
+  } catch (error) {
+    console.error('Profile error:', error.message);
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+});
+
+// Live Leaderboard
+router.get('/leaderboard', async (req, res) => {
+  try {
+    const users = await User.find({})
+      .select('name xp level streak virtualCreditScore')
+      .sort({ xp: -1 })
+      .limit(20);
 
     res.json({
       success: true,
-      user,
+      leaderboard: users,
     });
   } catch (error) {
-    console.error('Profile error:', error.message);
-
-    res.status(500).json({
-      success: false,
-      message: 'Server error',
-    });
+    console.error('Leaderboard error:', error.message);
+    res.status(500).json({ success: false, message: 'Server error' });
   }
 });
 

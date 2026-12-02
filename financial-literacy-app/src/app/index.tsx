@@ -6,23 +6,24 @@ import {
   ActivityIndicator,
 } from 'react-native';
 
-import { router } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 import { useEffect } from 'react';
 
 import { useAuth } from '../context/AuthContext';
 
 export default function Welcome() {
   const { user, loading } = useAuth();
+  const pathname = usePathname();
 
   useEffect(() => {
-    if (loading) {
+    if (loading || pathname !== '/') {
       return;
     }
 
     if (user) {
       router.replace('/(tabs)/home');
     }
-  }, [user, loading]);
+  }, [user, loading, pathname]);
 
   if (loading) {
     return (
@@ -35,7 +36,7 @@ export default function Welcome() {
     );
   }
 
-  if (user) {
+  if (user && pathname === '/') {
     return null;
   }
 
@@ -57,7 +58,7 @@ export default function Welcome() {
 
       <Pressable
         style={styles.button}
-        onPress={() => router.push('/login')}
+        onPress={() => router.replace('/login')}
       >
         <Text style={styles.buttonText}>
           Get Started
