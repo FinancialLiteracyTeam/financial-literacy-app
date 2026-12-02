@@ -30,12 +30,14 @@ function runOfflineChecks() {
     'utf8'
   );
   assert.ok(
-    aiRoutesSrc.includes('gemini-2.5-flash:generateContent'),
-    'aiRoutes.js must target gemini-2.5-flash:generateContent'
+    aiRoutesSrc.includes('gemini-3.5-flash-lite') &&
+      aiRoutesSrc.includes(':generateContent'),
+    'aiRoutes.js must target gemini-3.5-flash-lite:generateContent'
   );
   assert.ok(
-    !aiRoutesSrc.includes('gemini-3.8-flash'),
-    'aiRoutes.js must not reference invalid gemini-3.8-flash model'
+    !aiRoutesSrc.includes('gemini-2.5-flash') &&
+      !aiRoutesSrc.includes('gemini-3.8-flash'),
+    'aiRoutes.js must not reference deprecated or invalid Gemini models'
   );
 
   console.log('3. Checking authMiddleware 401 guard...');

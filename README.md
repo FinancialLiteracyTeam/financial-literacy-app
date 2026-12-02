@@ -10,7 +10,7 @@
 This project solves that problem by integrating **three foundational pillars**:
 1. **Interactive Pedagogical Curriculum:** Structured bite-sized modules covering Budgeting, Emergency Funds, Credit Management, Debt Traps, and Investing in the Indian financial context (₹, UPI, CIBIL, SIP, FD, PPF, GST).
 2. **Gamification Engine:** Experience Points (XP), dynamic user Leveling, Daily Login Streaks, Attempt Validation, and a Live Global Leaderboard.
-3. **Generative AI Mentorship & Sandbox:** Powered by **Google Gemini 2.5 Flash**, offering:
+3. **Generative AI Mentorship & Sandbox:** Powered by **Google Gemini 3.5 Flash-Lite**, offering:
    - **AI Mistake Coach & Remedial Quiz Generator:** Diagnoses wrong quiz answers, explains mental model flaws, and generates fresh remedial questions for bonus XP.
    - **AI Jargon & Fine-Print Decoder:** Translates textbook jargon and deceptive bank terms (e.g., *No-Cost EMI, Minimum Due Trap, BNPL*) into plain-English student analogies.
    - **AI Real-Life Financial Simulator:** An interactive sandbox where students make decisions on simulated financial dilemmas, tracking real-time impacts on a **Virtual Savings Account (₹)** and **Simulated CIBIL Credit Score (300–900)**.
@@ -52,7 +52,7 @@ graph TD
 
     subgraph External ["☁️ Cloud & External Services"]
         MongoDB[("MongoDB Atlas Cloud Database")]
-        GeminiAPI["Google Gemini 2.5 Flash REST API"]
+        GeminiAPI["Google Gemini 3.5 Flash-Lite REST API"]
     end
 
     APIService -->|HTTP / REST (JSON)| Server
@@ -97,7 +97,7 @@ graph TD
 ### 🤖 Artificial Intelligence Engine
 | Component | Implementation | Purpose & Description |
 | :--- | :--- | :--- |
-| **Google Gemini 2.5 Flash** | Direct REST API | Low-latency generative AI model (`gemini-2.5-flash:generateContent`) |
+| **Google Gemini 3.5 Flash-Lite** | Direct REST API | Low-latency generative AI model (`gemini-3.5-flash-lite:generateContent`) |
 | **Native Fetch Caller** | `callGeminiJSON()` | Lightweight native HTTP caller eliminating heavy external SDK dependencies |
 | **Strict JSON Mode** | `responseMimeType: application/json` | Enforces structured JSON payloads from the LLM for reliable client parsing |
 | **Offline Fallback Engine** | Built-in Heuristics | Guaranteed zero-downtime offline fallback scenarios if offline or API quota hits |
@@ -255,7 +255,7 @@ In accordance with academic project documentation standards (Chapter 6: Implemen
 | **M1** | **User Authentication & Session Management** | Fullstack | • [login.tsx](file:///d:/CollegeMiniProject/PRJ411/financial-literacy-app/src/app/login.tsx)<br>• [register.tsx](file:///d:/CollegeMiniProject/PRJ411/financial-literacy-app/src/app/register.tsx)<br>• [AuthContext.tsx](file:///d:/CollegeMiniProject/PRJ411/financial-literacy-app/src/context/AuthContext.tsx)<br>• [authRoutes.js](file:///d:/CollegeMiniProject/PRJ411/backend/routes/authRoutes.js)<br>• [authMiddleware.js](file:///d:/CollegeMiniProject/PRJ411/backend/middleware/authMiddleware.js)<br>• [User.js](file:///d:/CollegeMiniProject/PRJ411/backend/models/User.js) | TypeScript, Node.js, Express, JWT, bcryptjs | Handles user registration, salted password hashing, JWT stateless token issuance, Bearer token verification middleware, persistent session storage via AsyncStorage, and daily login streak tracking. |
 | **M2** | **Curriculum & Progressive Learning Modules** | Fullstack | • [learn.tsx](file:///d:/CollegeMiniProject/PRJ411/financial-literacy-app/src/app/%28tabs%29/learn.tsx)<br>• [[id].tsx (Lesson)](file:///d:/CollegeMiniProject/PRJ411/financial-literacy-app/src/app/lesson/%5Bid%5D.tsx)<br>• [LessonCard.tsx](file:///d:/CollegeMiniProject/PRJ411/financial-literacy-app/src/components/LessonCard.tsx)<br>• [lessonRoutes.js](file:///d:/CollegeMiniProject/PRJ411/backend/routes/lessonRoutes.js)<br>• [Lesson.js](file:///d:/CollegeMiniProject/PRJ411/backend/models/Lesson.js)<br>• [seedModules.js](file:///d:/CollegeMiniProject/PRJ411/backend/seedModules.js) | React Native, TypeScript, Mongoose ODM | Organizes financial education into 4 core tracks (Budgeting, Credit, Saving, Investing) subdivided into 3 progressive tiers (Beginner, Intermediate, Advanced). Automatically seeds structured curricula into MongoDB on boot. |
 | **M3** | **Interactive Assessment & Quiz Engine** | Fullstack | • [[id].tsx (Quiz)](file:///d:/CollegeMiniProject/PRJ411/financial-literacy-app/src/app/quiz/%5Bid%5D.tsx)<br>• [result.tsx](file:///d:/CollegeMiniProject/PRJ411/financial-literacy-app/src/app/quiz/result.tsx)<br>• [quizRoutes.js](file:///d:/CollegeMiniProject/PRJ411/backend/routes/quizRoutes.js)<br>• [Quiz.js](file:///d:/CollegeMiniProject/PRJ411/backend/models/Quiz.js)<br>• [QuizAttempt.js](file:///d:/CollegeMiniProject/PRJ411/backend/models/QuizAttempt.js) | React Native, Express, MongoDB | Evaluates MCQ responses, prevents answer tampering (masks `correctAnswer` in client queries), tracks sequential attempts, generates detailed error breakdowns, and supports selective retries of missed questions. |
-| **M4** | **Generative AI Financial Coach & Jargon Decoder** | Fullstack | • [[id].tsx (AI Tutor)](file:///d:/CollegeMiniProject/PRJ411/financial-literacy-app/src/app/lesson/%5Bid%5D.tsx)<br>• [result.tsx (AI Coach)](file:///d:/CollegeMiniProject/PRJ411/financial-literacy-app/src/app/quiz/result.tsx)<br>• [aiRoutes.js](file:///d:/CollegeMiniProject/PRJ411/backend/routes/aiRoutes.js) | Google Gemini 2.5 Flash REST API, JavaScript, JSON | Uses Gemini Generative AI to produce Indian financial analogies (₹100 / UPI / student pocket money) and decodes deceptive banking terms (No-Cost EMI, Sweep-in FD, CUR, Minimum Due). |
+| **M4** | **Generative AI Financial Coach & Jargon Decoder** | Fullstack | • [[id].tsx (AI Tutor)](file:///d:/CollegeMiniProject/PRJ411/financial-literacy-app/src/app/lesson/%5Bid%5D.tsx)<br>• [result.tsx (AI Coach)](file:///d:/CollegeMiniProject/PRJ411/financial-literacy-app/src/app/quiz/result.tsx)<br>• [aiRoutes.js](file:///d:/CollegeMiniProject/PRJ411/backend/routes/aiRoutes.js) | Google Gemini 3.5 Flash-Lite REST API, JavaScript, JSON | Uses Gemini Generative AI to produce Indian financial analogies (₹100 / UPI / student pocket money) and decodes deceptive banking terms (No-Cost EMI, Sweep-in FD, CUR, Minimum Due). |
 | **M5** | **AI Financial Sandbox & Credit Simulator** | Fullstack | • [simulator.tsx](file:///d:/CollegeMiniProject/PRJ411/financial-literacy-app/src/app/simulator.tsx)<br>• [aiRoutes.js](file:///d:/CollegeMiniProject/PRJ411/backend/routes/aiRoutes.js)<br>• [User.js](file:///d:/CollegeMiniProject/PRJ411/backend/models/User.js) | React Native, Express, Mongoose | Real-world financial decision sandbox managing a Virtual Savings Wallet (₹50,000) and simulated CIBIL score (300–900). Simulates 6-month compounding interest and credit score impacts of user decisions. |
 | **M6** | **Gamification, Leveling & Leaderboard Engine** | Fullstack | • [home.tsx](file:///d:/CollegeMiniProject/PRJ411/financial-literacy-app/src/app/%28tabs%29/home.tsx)<br>• [leaderboard.tsx](file:///d:/CollegeMiniProject/PRJ411/financial-literacy-app/src/app/%28tabs%29/leaderboard.tsx)<br>• [profile.tsx](file:///d:/CollegeMiniProject/PRJ411/financial-literacy-app/src/app/%28tabs%29/profile.tsx)<br>• [ProgressCard.tsx](file:///d:/CollegeMiniProject/PRJ411/financial-literacy-app/src/components/ProgressCard.tsx)<br>• [LeaderboardItem.tsx](file:///d:/CollegeMiniProject/PRJ411/financial-literacy-app/src/components/LeaderboardItem.tsx)<br>• [User.js](file:///d:/CollegeMiniProject/PRJ411/backend/models/User.js) | React Native, Express, MongoDB Aggregation | Manages XP calculations, dynamic level thresholds (`Level = Math.floor(XP / 100) + 1`), streak counter logic, live podium rankings (🥇, 🥈, 🥉), and learner portfolio statistics. |
 | **M7** | **User Progress & Learning State Tracker** | Backend / Database | • [progressRoutes.js](file:///d:/CollegeMiniProject/PRJ411/backend/routes/progressRoutes.js)<br>• [Progress.js](file:///d:/CollegeMiniProject/PRJ411/backend/models/Progress.js) | Express, Mongoose Compound Indexing | Tracks completed lessons, best quiz scores, and timestamps per learner with compound indexing `{ user: 1, lesson: 1 }` to prevent duplicate tracking records. |
@@ -607,11 +607,11 @@ BEGIN
         END IF
 
         response ← HTTP_POST(
-            url="https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + geminiApiKey,
+            url="https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + geminiApiKey,
             headers={ "Content-Type": "application/json" },
             body={
                 contents: [{ parts: [{ text: prompt }] }],
-                generationConfig: { responseMimeType: "application/json", temperature: 0.7 }
+                generationConfig: { responseMimeType: "application/json" }
             }
         )
         aiData ← PARSE_JSON(response.candidates[0].content.parts[0].text)

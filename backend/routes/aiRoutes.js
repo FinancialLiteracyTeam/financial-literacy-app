@@ -108,6 +108,8 @@ function getSmartJargonFallback(query = '', lessonTitle = '') {
 }
 
 // Helper to call Gemini REST API natively and safely parse JSON
+const GEMINI_MODEL = (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim();
+
 async function callGeminiJSON(prompt, fallbackData) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey || apiKey.trim() === '') {
@@ -117,8 +119,7 @@ async function callGeminiJSON(prompt, fallbackData) {
 
   try {
     const response = await fetch(
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' +
-        apiKey.trim(),
+      `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey.trim()}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -127,7 +128,6 @@ async function callGeminiJSON(prompt, fallbackData) {
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: {
             responseMimeType: 'application/json',
-            temperature: 0.7,
           },
         }),
       }
